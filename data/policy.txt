@@ -1,0 +1,16 @@
+Company Policy Document
+
+1. Refund Policy:
+- Customers are eligible for a full refund if requested within 14 days of the initial subscription.
+- No refunds are provided for partial months.
+- Annual subscriptions can be refunded pro-rata only if requested within 30 days of renewal.
+- All refund requests must be reviewed and approved by a human supervisor.
+
+2. Cancellation Policy:
+- Subscriptions can be canceled at any time.
+- Cancellation requests take effect at the end of the current billing cycle.
+- Account closure requests require human review and approval.
+
+3. Escalations & Compensations:
+- Any compensation requests must be escalated to a human supervisor.
+- Critical escalations to management must be reviewed by a supervisor.

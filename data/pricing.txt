@@ -1,0 +1,17 @@
+Pricing Guide
+
+ABC Technologies Software Plans:
+
+1. Basic Plan:
+- $19/month or $190/year.
+- Features: Essential business management tools, single user, community support.
+
+2. Professional Plan:
+- $49/month or $490/year.
+- Features: Advanced management tools, up to 5 users, email support.
+
+3. Enterprise Plan:
+- $199/month or $1990/year.
+- Features: Full access to all tools, unlimited users, priority 24/7 phone support, custom integrations.
+
+Payment methods accepted: Credit Cards (Visa, MasterCard, Amex), PayPal, and Bank Transfer for annual Enterprise plans.

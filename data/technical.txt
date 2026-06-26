@@ -1,0 +1,13 @@
+Technical Manual
+
+1. Installation Issues:
+- Ensure your system meets the minimum requirements (Windows 10+, macOS 11+, 8GB RAM).
+- Run the installer as an administrator.
+
+2. Application Errors:
+- Application crashes whenever I upload a file: This is a known issue in v1.2. Please update to v1.3 by downloading the latest patch from our website.
+- Login Problems: If you receive an 'Invalid Token' error, please clear your browser cache and cookies, then try again.
+
+3. Configuration Issues:
+- To configure email settings, go to Settings > Integrations > Email and enter your SMTP server details.
+- Database connection errors usually mean the port 5432 is blocked by your firewall.

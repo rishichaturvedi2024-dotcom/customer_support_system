@@ -1,0 +1,13 @@
+FAQ Document
+
+Q: How do I change my account password?
+A: You can change your password by navigating to Account Settings > Security > Change Password. If you forgot your password, click "Forgot Password" on the login screen to receive a reset link.
+
+Q: How do I activate or deactivate my account?
+A: Account activation happens automatically upon subscription. To deactivate, go to Account Profile and select 'Deactivate Account'.
+
+Q: How can I update my profile details?
+A: Click on your profile icon in the top right corner and select 'Edit Profile'.
+
+Q: Where can I request an invoice?
+A: Invoices are automatically emailed after payment. You can also download past invoices from Billing > Invoice History.
