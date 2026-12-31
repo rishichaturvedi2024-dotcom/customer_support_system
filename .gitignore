@@ -21,3 +21,7 @@ output.pdf
 .vscode/
 .idea/
 .DS_Store
+
+# Databases created at run time
+support.db
+memory.db-*

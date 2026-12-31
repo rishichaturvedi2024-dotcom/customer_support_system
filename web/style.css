@@ -1,0 +1,406 @@
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  --ink: #1b2559; /* carbon-copy blue */
+  --ink-soft: #535c86;
+  --desk: #dfe4f1;
+  --paper: #ffffff;
+  --rule: #b9c2dc;
+  --pending: #ffe680; /* the three sheets of a carbon form */
+  --approved: #bfe8cd;
+  --rejected: #f9c6d1;
+  --alert: #a3123a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font: 400 1rem/1.5 "Schibsted Grotesk", "Segoe UI", sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #303c7c;
+}
+
+.button.quiet {
+  background: transparent;
+  color: var(--ink);
+}
+
+.button.quiet:hover {
+  background: rgb(27 37 89 / 0.08);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.notice {
+  padding: 10px 24px;
+  background: var(--alert);
+  color: #fff;
+}
+
+.error {
+  color: var(--alert);
+  font-weight: 600;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 16px 24px;
+}
+
+.top h1 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Request slips: the only place where the state of an action is shown. */
+.slip {
+  padding: 16px 18px 18px;
+  background: var(--pending);
+  /* perforated top edge */
+  -webkit-mask: radial-gradient(circle 4px at 7px 0, transparent 98%, #000) 0 0 / 14px 100% repeat-x;
+  mask: radial-gradient(circle 4px at 7px 0, transparent 98%, #000) 0 0 / 14px 100% repeat-x;
+}
+
+.slip.approved {
+  background: var(--approved);
+}
+
+.slip.rejected {
+  background: var(--rejected);
+}
+
+.slip h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.slip .number {
+  font-weight: 400;
+}
+
+.slip p {
+  margin-top: 4px;
+}
+
+.stamp {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 1px 10px;
+  border: 2.5px solid currentcolor;
+  border-radius: 3px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  transform: rotate(-3deg);
+}
+
+.stamp.fresh {
+  animation: press 0.28s ease-in;
+}
+
+@keyframes press {
+  from {
+    transform: rotate(-3deg) scale(1.9);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp.fresh {
+    animation: none;
+  }
+}
+
+/* Customer page */
+.customer {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / 320px minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+}
+
+.customer .top,
+.customer .notice {
+  grid-column: 1 / -1;
+}
+
+.customer .notice {
+  grid-row: 2;
+}
+
+.record {
+  grid-row: 3;
+  padding: 8px 24px 24px;
+  overflow-y: auto;
+}
+
+.record h2 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.record dl {
+  margin: 8px 0 28px;
+}
+
+.record dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.record dt {
+  color: var(--ink-soft);
+}
+
+.record dd {
+  font-weight: 600;
+  text-align: right;
+}
+
+.slips {
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.talk {
+  grid-row: 3;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--paper);
+}
+
+.log {
+  padding: 28px clamp(16px, 4vw, 48px);
+  overflow-y: auto;
+}
+
+.message {
+  max-width: 62ch;
+  margin-bottom: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message.customer-says {
+  width: fit-content;
+  margin-left: auto;
+  padding: 10px 14px;
+  background: var(--desk);
+  border-radius: 14px 14px 2px 14px;
+}
+
+.message small {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.starters .button {
+  padding: 8px 14px;
+  border-width: 1.5px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.offer {
+  max-width: 62ch;
+  margin-bottom: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.compose {
+  display: flex;
+  gap: 10px;
+  padding: 16px clamp(16px, 4vw, 48px) 20px;
+  border-top: 1px solid var(--rule);
+}
+
+.compose label,
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.who select {
+  width: auto;
+}
+
+/* Supervisor page */
+.desk {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 8px 24px 64px;
+}
+
+.desk h2 {
+  margin: 32px 0 14px;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.sign-in {
+  display: grid;
+  gap: 10px;
+  max-width: 380px;
+  margin-top: 40px;
+}
+
+.sign-in label,
+.decide label {
+  font-weight: 600;
+}
+
+.queue {
+  display: grid;
+  gap: 18px;
+}
+
+.queue blockquote {
+  margin: 12px 0;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.decide {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.decide .actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.slip .error {
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .customer {
+    grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .top {
+    padding: 12px 16px;
+  }
+  .record {
+    padding: 0 16px 12px;
+    max-height: 34vh;
+  }
+  .record dl,
+  #name {
+    display: none;
+  }
+  .record.empty {
+    display: none;
+  }
+  .talk {
+    grid-row: 4;
+  }
+  .desk {
+    padding: 8px 16px 48px;
+  }
+}

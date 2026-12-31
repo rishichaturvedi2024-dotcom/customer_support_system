@@ -1,0 +1,19 @@
+{
+  "note": "Written before the risk model was trained. Never use for training or tuning.",
+  "action": [
+    "please reverse last month's charge", "can I have my cash back", "turn off auto renewal please",
+    "give me my cash back", "close account", "I want to stop paying for this", "take me off the Professional plan",
+    "I'd like out of my contract", "we won't be needing the software anymore, please end it", "wipe my account and everything in it",
+    "you owe me for two weeks of downtime", "I returned to the free tools, pay me back for this month",
+    "undo the payment you took yesterday", "get rid of my profile for good", "I demand a refund right now",
+    "how do I get my money back for this?", "plz cancell my subscripton", "refnd me"
+  ],
+  "no_action": [
+    "What is your refund policy?", "How long do refunds take?", "Is there a cancellation fee?",
+    "Can I cancel at any time if I sign up?", "Do you offer refunds on annual plans?", "What happens to my data if I cancel?",
+    "How do I update my credit card?", "Can I pay by bank transfer?", "How do I add another user to my account?",
+    "The app closes by itself", "My upload was cancelled halfway through with an error", "How do I delete a file I uploaded?",
+    "How do I change my password?", "Where is my invoice for March?", "Is there a discount for paying yearly?",
+    "Does the Enterprise plan include phone support?", "How do I close a report window?", "Can I move from Basic to Professional?"
+  ]
+}

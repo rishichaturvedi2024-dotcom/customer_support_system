@@ -1,0 +1,33 @@
+{
+  "train_messages": 24749,
+  "C": 10,
+  "threshold": 0.3124,
+  "banking77_test": {
+    "keywords": {
+      "caught": 91,
+      "actions": 120,
+      "false_alarms": 79,
+      "others": 2919
+    },
+    "model": {
+      "caught": 116,
+      "actions": 120,
+      "false_alarms": 29,
+      "others": 2919
+    }
+  },
+  "own_phrases": {
+    "keywords": {
+      "caught": 3,
+      "actions": 18,
+      "false_alarms": 7,
+      "others": 18
+    },
+    "model": {
+      "caught": 5,
+      "actions": 18,
+      "false_alarms": 4,
+      "others": 18
+    }
+  }
+}

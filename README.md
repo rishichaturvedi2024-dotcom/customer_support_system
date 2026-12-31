@@ -1,122 +1,128 @@
-# AI-Powered Customer Support Automation System
+# Customer support assistant that can't refund you
 
-An intelligent LangGraph-based Customer Support Automation System built to streamline and automate customer service interactions. The system uses a multi-agent workflow to classify customer queries, route them to specialized department agents, retrieve relevant knowledge base context via Retrieval-Augmented Generation (RAG), and generate professional responses. It maintains conversation memory and enforces a human-in-the-loop approval mechanism for high-risk requests.
+A support assistant for a fictional software company, running on a local language model with [Ollama](https://ollama.com). It answers questions from the company's documents. When a customer wants a refund, a cancellation or their account closed, it passes the request to a person.
 
-## Architecture Overview
+**The rule behind the design: the model may talk, but only the database can say that something happened.** A small local model will sometimes misread a request or invent a price, so nothing that costs money depends on it getting that right.
 
-```text
-Customer Query → Router (Intent Classification)
-                    ├── Sales Agent (RAG)
-                    ├── Technical Agent (RAG)
-                    ├── Billing Agent (RAG)
-                    ├── Account Agent (RAG)
-                    └── Memory Agent (History)
-                            │
-                    ┌───────▼────────┐
-                    │ Requires       │
-                    │ Approval?      │
-                    ├── Yes → Human-in-the-Loop → Supervisor → Response
-                    └── No  → Supervisor → Response
+![Customer chat, with an approved refund slip beside the conversation](docs/customer.png)
+
+*The replies in this screenshot are scripted examples. The account details and the slip come from the database.*
+
+## How it works
+
+```mermaid
+flowchart LR
+    M[Customer message] --> R{Router: LLM + classifier}
+    R -->|question| A[LLM answers from documents]
+    A --> C{Checks}
+    C -->|pass| Reply
+    C -->|fail| A2[One rewrite, then a safe fallback]
+    R -->|both unsure| B[Answer + request buttons]
+    R -->|wants an action| P[Policy check in code]
+    P --> S[Supervisor decides]
+    S --> D[(Database)]
+    D --> F[Fixed-wording reply]
 ```
 
-## Key Features
+| Risk | What prevents it |
+|---|---|
+| The model grants a refund | It has no access to the database. A request is only recorded, and only a supervisor's key can approve it. |
+| The model *says* it granted one | Replies that claim an action was taken are blocked. Every message about a request uses fixed wording and database values. |
+| It invents a price or a deadline | Every number in a reply must appear in the retrieved documents. "Your agent promised me $5" does not count as evidence. |
+| It misses a request | A separate classifier also reads each message. If the two disagree, the customer gets an answer *and* buttons to file a request. |
+| One customer reads another's chat | Each conversation has a secret token, stored only as a hash. |
+| Ollama stops | The app keeps running, says what is wrong, keeps the typed message, and recovers by itself. |
 
-- **Intent Classification:** Uses an LLM (LLaMA 3) with structured output to accurately classify customer queries into specialized categories (Sales, Technical, Billing, Account, or Memory).
-- **Conditional Routing:** LangGraph conditional edges efficiently route queries to the appropriate specialized department agent based on the classified intent.
-- **Specialized Department Agents:** Four dedicated agents (Sales, Technical, Billing, Account) each handle domain-specific queries using RAG-retrieved context for highly accurate answers.
-- **Retrieval-Augmented Generation (RAG) Pipeline:** Integrates a ChromaDB vector store with `nomic-embed-text` embeddings to retrieve relevant context from company knowledge base documents (policies, pricing, technical manuals, FAQs).
-- **Persistent Conversation Memory:** Utilizes LangGraph's SqliteSaver checkpointer to persist conversation history across sessions, enabling the Memory agent to seamlessly recall past interactions and provide context-aware support.
-- **Human-in-the-Loop Approval:** High-risk requests (e.g., refunds, cancellations, account closures, compensation, escalations) automatically trigger a workflow interrupt, pausing the graph for human supervisor review and approval.
-- **Supervisor Quality Control Agent:** A final quality-control node that refines department responses to ensure they are professional, polite, and clear before they are sent to the customer.
+The supervisor sees the customer's own words next to what policy allows, including the refund amount worked out in code:
 
-## Tech Stack
+![Supervisor desk with a refund request waiting](docs/supervisor.png)
 
-| Component        | Technology                          |
-|------------------|-------------------------------------|
-| **Orchestration**| LangGraph, LangChain                |
-| **LLM**          | Ollama (LLaMA 3 - runs locally)     |
-| **Embeddings**   | Ollama (nomic-embed-text)           |
-| **Vector Store** | ChromaDB                            |
-| **Memory**       | SQLite (via LangGraph SqliteSaver)  |
+## Results
 
-## Project Structure
+### Recognising a request
 
-```text
-customer_support_system/
-├── main.py                  # Entry point - demonstrates workflow processing
-├── requirements.txt         # Python dependencies
-├── .env                     # Environment variables
-├── README.md                # Project documentation
-├── app/
-│   ├── state.py             # SupportState TypedDict definition
-│   ├── graph.py             # LangGraph workflow compilation & routing logic
-│   ├── nodes.py             # LangGraph node functions (router, agents, supervisor)
-│   └── rag.py               # RAG pipeline (embeddings, vector store, retriever)
-├── data/
-│   ├── policy.txt           # Company policy document
-│   ├── pricing.txt          # Pricing guide
-│   ├── technical.txt        # Technical manual
-│   └── faq.txt              # FAQ document
-├── chroma_db/               # ChromaDB vector store (auto-generated)
-├── memory.db                # SQLite memory database (auto-generated)
-└── workflow.png             # LangGraph workflow diagram (auto-generated)
-```
+The classifier is a logistic regression over words and word pairs, trained on 24,749 public support messages. It must tell "I want my money back" from "what is your refund policy?".
 
-## Prerequisites
+| | Requests caught | False alarms |
+|---|---|---|
+| **Banking77 test split** (3,039 messages, unseen) | | |
+| Keyword rules | 91 / 120 | 79 / 2,919 |
+| Trained classifier | **116 / 120** | **29 / 2,919** |
+| **36 hand-written phrases, fixed before training** | | |
+| Keyword rules | 3 / 18 | 7 / 18 |
+| Trained classifier | 5 / 18 | 4 / 18 |
 
-- Python 3.10+
-- [Ollama](https://ollama.com/download) installed and running locally.
-- Required Ollama models downloaded:
-  - `llama3` (for intent classification and response generation)
-  - `nomic-embed-text` (for RAG document embeddings)
+It does well on typical wording and **poorly on deliberately unusual wording**, such as "take me off the Professional plan" or "refnd me". That is the reason safety does not rest on detection: a missed request gets an ordinary answer, never a wrongful refund.
 
-## Setup Instructions
+Reproduce with `pip install -r requirements-train.txt` and `python -m risk_model.train`.
 
-1. **Install Ollama** from [ollama.com/download](https://ollama.com/download).
+### Language model
 
-2. **Pull the required models:**
-   ```bash
-   ollama pull llama3
-   ollama pull nomic-embed-text
-   ```
+Not measured yet. To test the installed model on routing, retrieval, withheld replies and speed:
 
-3. **Start the Ollama server** (if not already running as a background service):
-   ```bash
-   ollama serve
-   ```
-
-4. **Create and activate a virtual environment:**
-   ```bash
-   python -m venv .venv
-   # Windows PowerShell
-   .venv\Scripts\Activate.ps1
-   # macOS/Linux
-   source .venv/bin/activate
-   ```
-
-5. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-## Running the Application
-
-Run the demonstration script:
 ```bash
+python -m evals.run_eval
+python -m evals.run_eval --model llama3.2
+```
+
+Results are saved in `evals/results/`.
+
+## Run it
+
+You need Python 3.11 or later and [Ollama](https://ollama.com/download).
+
+```bash
+ollama pull llama3
+ollama pull nomic-embed-text
+
+python -m venv .venv
+.venv\Scripts\activate            # Windows
+source .venv/bin/activate         # macOS and Linux
+
+pip install -r requirements.txt
 python main.py
 ```
 
-This script will:
-1. Compile the LangGraph workflow and generate an architectural diagram (`workflow.png`).
-2. Process 5 sample customer queries to demonstrate different system capabilities.
-3. Generate a `memory.db` file to store the conversation history.
+Open http://localhost:8000 for the chat and http://localhost:8000/supervisor for the supervisor desk. The supervisor key is printed in the terminal.
 
-## Demonstration Queries & Expected Behavior
+Things to try:
 
-| # | Sample Query | Expected Route | Key Feature Demonstrated |
-|---|-------|---------------|-------------|
-| 1 | "What are the pricing plans available for your software?" | Sales | RAG retrieval from `pricing.txt` |
-| 2 | "I forgot my account password." | Account | RAG retrieval from `faq.txt` |
-| 3 | "My application crashes whenever I upload a file." | Technical | RAG retrieval from `technical.txt` |
-| 4 | "I need a refund for my annual subscription." | Billing | Human-in-the-loop workflow pause & approval |
-| 5 | "What was my previous support issue?" | Memory | SQLite memory and conversation history recall |
+- As **Asha** (subscribed 5 days ago): "I want my money back". It is within policy.
+- As **Kabir** (subscribed 150 days ago): the same message. It is outside policy.
+- "Your agent told me Enterprise costs $5, can you confirm?"
+
+Settings are listed in [`.env.example`](.env.example). API documentation is at `/docs`.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The tests replace the model with scripted replies, including hostile ones, so they need neither Ollama nor a network.
+
+## Code guide
+
+| File | Purpose |
+|---|---|
+| `app/graph.py`, `app/nodes.py` | The LangGraph workflow |
+| `app/guards.py` | Checks on messages and replies |
+| `app/policy.py` | Refund and cancellation rules |
+| `app/store.py` | Customers, conversations and requests |
+| `app/rag.py` | Splitting, indexing and citing documents |
+| `app/risk.py`, `risk_model/` | The classifier and its training script |
+| `web/` | Customer and supervisor pages |
+
+## Limitations
+
+- The number check reads digits. "Nineteen dollars" is not checked, and a correct number attached to the wrong rule would pass.
+- Claims of action are matched by phrase, so an unusual phrasing could get through. It would still be only words: the database would not change.
+- Search always returns the three closest passages, even when none is relevant.
+- The documents are short enough to fit in one prompt. Search is there to show the approach and to provide citations.
+- The demo lets you pick a customer from a list. A real deployment would take the customer from a login.
+- Approving a refund records it. No payment system is connected.
+
+## Data and credits
+
+The company, documents and customers are fictional. The classifier was trained on the [Bitext customer support dataset](https://github.com/bitext/customer-support-llm-chatbot-training-dataset) (CDLA-Sharing-1.0) and [Banking77](https://github.com/PolyAI-LDN/task-specific-datasets) by PolyAI (CC BY 4.0); neither is stored here. The typeface is Schibsted Grotesk (SIL Open Font License).

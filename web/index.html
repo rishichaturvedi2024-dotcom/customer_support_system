@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ABC Technologies support</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/customer.js"></script>
+  </head>
+  <body class="customer">
+    <header class="top">
+      <h1>ABC Technologies support</h1>
+      <div class="who">
+        <label for="customer">Demo customer</label>
+        <select id="customer" class="field"></select>
+      </div>
+    </header>
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <aside id="record" class="record empty" aria-label="Your account">
+      <h2 id="name"></h2>
+      <dl id="account"></dl>
+      <h2>Your requests</h2>
+      <p id="no-requests" class="muted">None yet. Refunds and cancellations will show here, with a supervisor's decision.</p>
+      <div id="slips" class="slips" aria-live="polite"></div>
+    </aside>
+
+    <main class="talk">
+      <div id="log" class="log" tabindex="0" role="log" aria-label="Conversation"></div>
+      <form id="compose" class="compose">
+        <label for="message">Your message</label>
+        <input id="message" class="field" autocomplete="off" maxlength="4000" placeholder="Ask a question" required />
+        <button class="button">Send</button>
+      </form>
+    </main>
+  </body>
+</html>
